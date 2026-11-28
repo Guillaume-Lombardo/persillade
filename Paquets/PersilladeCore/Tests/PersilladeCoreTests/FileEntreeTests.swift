@@ -166,3 +166,31 @@ private func fournisseurTexte(_ texte: String) -> NSItemProvider {
         [], textesJoints: ["Poireaux\nCrème"], origine: .feuillePartage)
     #expect(joint.type == .texte)
 }
+
+@Test @MainActor func neLitPasLeTexteEnrichiCommeDuTexte() async throws {
+    let rtf = NSItemProvider()
+    rtf.registerDataRepresentation(forTypeIdentifier: "public.rtf", visibility: .all) { terminer in
+        terminer(Data("{\\rtf1\\ansi Gratin\\par\n3 courgettes}".utf8), nil)
+        return nil
+    }
+    let url = try #require(URL(string: "https://example.org/recette"))
+    let recu = try await ContenuRecu.charger(
+        [rtf, NSItemProvider(object: url as NSURL)], origine: .feuillePartage)
+    #expect(recu.type == .url)
+}
+
+@Test @MainActor func unTitreLongNEcartePasLaNote() async throws {
+    let url = try #require(URL(string: "https://example.org/recette"))
+    let titre = "Le meilleur gratin de courgettes de toute la famille, version d’été"
+    let recu = try await ContenuRecu.charger(
+        [NSItemProvider(object: url as NSURL), fournisseurTexte(titre), fournisseurTexte("Gratin\nCuire.")],
+        origine: .feuillePartage)
+    #expect(recu.contenu == Data("Gratin\nCuire.".utf8))
+}
+
+@Test @MainActor func unLienEnTexteGardeLaPrioriteSurSonTitre() async throws {
+    let recu = try await ContenuRecu.charger(
+        [fournisseurTexte("https://example.org/recette"), fournisseurTexte("Gratin de courgettes")],
+        origine: .feuillePartage)
+    #expect(recu.type == .url)
+}

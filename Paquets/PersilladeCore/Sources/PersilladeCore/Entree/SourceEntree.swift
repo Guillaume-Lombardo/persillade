@@ -51,9 +51,13 @@ extension ContenuRecu {
             }
         }
         var textes: [ContenuRecu] = []
+        // Du texte enrichi (RTF, HTML) se conforme à public.text mais ne doit pas être lu comme du texte brut.
         for fournisseur in fournisseurs {
             for type in ["public.plain-text", "public.text"]
-            where fournisseur.hasItemConformingToTypeIdentifier(type) {
+            where type == "public.text"
+                ? fournisseur.registeredTypeIdentifiers.contains(type)
+                : fournisseur.hasItemConformingToTypeIdentifier(type)
+            {
                 do {
                     let donnees: Data = try await withCheckedThrowingContinuation { suite in
                         _ = fournisseur.loadDataRepresentation(forTypeIdentifier: type) { donnees, erreur in
@@ -76,9 +80,10 @@ extension ContenuRecu {
             }
         }
         textes += textesJoints.compactMap { Self(texte: nettoyerTexte($0), origine: origine) }
-        let note = textes.filter { $0.type == .texte }.max { $0.contenu.count < $1.contenu.count }
-        if let note, lien == nil || nombreDeLignes(note) > 1 { return note }
-        if let contenu = lien ?? textes.first { return contenu }
+        let lienRetenu = lien ?? textes.first { $0.type == .url }
+        let note = textes.filter { $0.type == .texte && (lienRetenu == nil || nombreDeLignes($0) > 1) }
+            .max { $0.contenu.count < $1.contenu.count }
+        if let contenu = note ?? lienRetenu { return contenu }
         throw derniereErreur
     }
 

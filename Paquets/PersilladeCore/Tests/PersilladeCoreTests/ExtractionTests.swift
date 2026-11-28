@@ -839,3 +839,9 @@ struct StructurePhotoRevueTests {
     #expect(recette.ingredients.map(\.nom) == ["courgettes", "crème", "gruyère"])
     #expect(recette.etapes.count == 2)
 }
+
+@Test func lesCasesACocherSontDesPuces() {
+    #expect(retirerPuce("- [ ] 3 courgettes") == "3 courgettes")
+    #expect(retirerPuce("[x] sel") == "sel")
+    #expect(retirerPuce("[x]ylitol") == "[x]ylitol")
+}
