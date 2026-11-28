@@ -189,8 +189,13 @@ private func fournisseurTexte(_ texte: String) -> NSItemProvider {
 }
 
 @Test @MainActor func unLienEnTexteGardeLaPrioriteSurSonTitre() async throws {
+    let lien = NSItemProvider()
+    lien.registerDataRepresentation(forTypeIdentifier: "public.plain-text", visibility: .all) { terminer in
+        terminer(Data("https://example.org/recette".utf8), nil)
+        return nil
+    }
     let recu = try await ContenuRecu.charger(
-        [fournisseurTexte("https://example.org/recette"), fournisseurTexte("Gratin de courgettes")],
+        [lien, fournisseurTexte("Gratin de courgettes")],
         origine: .feuillePartage)
     #expect(recu.type == .url)
 }
