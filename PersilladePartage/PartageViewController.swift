@@ -7,7 +7,10 @@ final class PartageViewController: UIViewController {
         super.viewDidLoad()
         let elements = extensionContext?.inputItems as? [NSExtensionItem] ?? []
         let contenu = UIHostingController(
-            rootView: Partage(fournisseurs: elements.flatMap { $0.attachments ?? [] }) { [weak self] in
+            rootView: Partage(
+                fournisseurs: elements.flatMap { $0.attachments ?? [] },
+                textesJoints: elements.compactMap { $0.attributedContentText?.string }
+            ) { [weak self] in
                 self?.extensionContext?.completeRequest(returningItems: nil)
             })
         addChild(contenu)
@@ -29,6 +32,7 @@ private struct Partage: View {
     }
 
     let fournisseurs: [NSItemProvider]
+    let textesJoints: [String]
     let fermer: () -> Void
     @State private var etat = Etat.chargement
 
@@ -58,7 +62,8 @@ private struct Partage: View {
         .task {
             guard etat == .chargement else { return }
             do {
-                let contenu = try await ContenuRecu.charger(fournisseurs, origine: .feuillePartage)
+                let contenu = try await ContenuRecu.charger(
+                    fournisseurs, textesJoints: textesJoints, origine: .feuillePartage)
                 try await FileEntree.groupeApplication().deposer(contenu)
                 etat = .ajoute
                 try await Task.sleep(for: .milliseconds(650))

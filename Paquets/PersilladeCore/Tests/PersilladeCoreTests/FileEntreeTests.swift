@@ -122,3 +122,47 @@ import Testing
     #expect(recu.type == .texte)
     #expect(recu.contenu == Data(texte.utf8))
 }
+
+private func fournisseurTexte(_ texte: String) -> NSItemProvider {
+    NSItemProvider(object: texte as NSString)
+}
+
+@Test @MainActor func preferLeTexteDUneNoteAuLienQuElleContient() async throws {
+    let note = "Gratin\n3 courgettes\nCuire 30 minutes.\nhttps://example.org/source"
+    let url = try #require(URL(string: "https://example.org/source"))
+    let recu = try await ContenuRecu.charger(
+        [NSItemProvider(object: url as NSURL), fournisseurTexte(note)], origine: .feuillePartage)
+    #expect(recu.type == .texte)
+    #expect(recu.contenu == Data(note.utf8))
+}
+
+@Test @MainActor func garderLeLienQuandLeTexteNEnEstQueLeTitre() async throws {
+    let url = try #require(URL(string: "https://example.org/recette"))
+    let recu = try await ContenuRecu.charger(
+        [fournisseurTexte("Gratin de courgettes"), NSItemProvider(object: url as NSURL)],
+        origine: .feuillePartage)
+    #expect(recu.type == .url)
+    #expect(recu.contenu == Data(url.absoluteString.utf8))
+}
+
+@Test @MainActor func ignoreLesImagesDUneNote() async throws {
+    let image = NSItemProvider()
+    image.registerDataRepresentation(forTypeIdentifier: "public.jpeg", visibility: .all) { terminer in
+        terminer(Data([0xFF, 0xD8]), nil)
+        return nil
+    }
+    let note = "Gratin\u{FFFC}\r\n3 courgettes\u{2028}Cuire."
+    let recu = try await ContenuRecu.charger([image, fournisseurTexte(note)], origine: .feuillePartage)
+    #expect(recu.type == .texte)
+    #expect(recu.contenu == Data("Gratin\n3 courgettes\nCuire.".utf8))
+}
+
+@Test @MainActor func retientLaPlusLongueNoteEtLeTexteJoint() async throws {
+    let recu = try await ContenuRecu.charger(
+        [fournisseurTexte("Gratin")], textesJoints: ["Gratin\n3 courgettes\nCuire."],
+        origine: .feuillePartage)
+    #expect(recu.contenu == Data("Gratin\n3 courgettes\nCuire.".utf8))
+    let joint = try await ContenuRecu.charger(
+        [], textesJoints: ["Poireaux\nCrème"], origine: .feuillePartage)
+    #expect(joint.type == .texte)
+}

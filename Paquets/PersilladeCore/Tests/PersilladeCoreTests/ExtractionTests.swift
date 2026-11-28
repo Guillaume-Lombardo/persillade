@@ -820,3 +820,22 @@ struct StructurePhotoRevueTests {
     #expect(resultat.statut == .partiel)
     #expect(resultat.cause == .fournisseurEnErreur)
 }
+
+@Test func analyseUneRecetteNoteeDansNotes() async throws {
+    let texte = """
+        Gratin de courgettes
+        Pour 4 personnes
+        Ingrédients
+        - [ ] 3 courgettes
+        - [x] 20 cl de crème
+        ✓ 100 g de gruyère
+        Préparation
+        1. Couper les courgettes.
+        2. Cuire 30 minutes.
+        """
+    let resultat = try await Extracteur().extraire(texteRecu(texte), cible: .recette)
+    let recette = try #require(resultat.recette)
+    #expect(recette.titre == "Gratin de courgettes")
+    #expect(recette.ingredients.map(\.nom) == ["courgettes", "crème", "gruyère"])
+    #expect(recette.etapes.count == 2)
+}

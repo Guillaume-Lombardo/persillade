@@ -24,6 +24,10 @@ import Testing
     #expect(accepte([["public.text"]]))
     #expect(!accepte([["public.jpeg"]]))
     #expect(!accepte([["public.file-url", "public.url"]]))
-    #expect(!accepte([["public.plain-text"], ["public.jpeg"]]))
-    #expect(!accepte([["public.plain-text"], ["public.plain-text"]]))
+    #expect(!accepte([["public.file-url"]]))
+    #expect(!accepte([["public.jpeg"], ["public.png"]]))
+    // Une note de l'app Notes peut joindre son texte, ses liens et ses images.
+    #expect(accepte([["public.plain-text"], ["public.jpeg"]]))
+    #expect(accepte([["public.plain-text"], ["public.url"]]))
+    #expect(accepte([["public.plain-text"], ["public.plain-text"]]))
 }

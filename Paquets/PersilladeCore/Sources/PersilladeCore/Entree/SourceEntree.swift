@@ -24,11 +24,15 @@ extension ContenuRecu {
         }
     }
 
+    /// Choisit le contenu d'un partage. Un lien l'emporte, sauf si un texte de plusieurs lignes
+    /// l'accompagne : une note de l'app Notes partage son texte avec les liens qu'elle contient.
+    /// `textesJoints` reçoit le texte porté par l'élément partagé lui-même.
     @MainActor
     public static func charger(
-        _ fournisseurs: [NSItemProvider], origine: Origine
+        _ fournisseurs: [NSItemProvider], textesJoints: [String] = [], origine: Origine
     ) async throws -> ContenuRecu {
         var derniereErreur: any Error = ErreurSource.contenuNonPrisEnCharge
+        var lien: ContenuRecu?
         for fournisseur in fournisseurs where fournisseur.hasItemConformingToTypeIdentifier("public.url") {
             do {
                 let url: URL = try await withCheckedThrowingContinuation { suite in
@@ -40,11 +44,13 @@ extension ContenuRecu {
                         }
                     }
                 }
-                if let contenu = Self(urlWeb: url, origine: origine) { return contenu }
+                lien = Self(urlWeb: url, origine: origine)
+                if lien != nil { break }
             } catch {
                 derniereErreur = error
             }
         }
+        var textes: [ContenuRecu] = []
         for fournisseur in fournisseurs {
             for type in ["public.plain-text", "public.text"]
             where fournisseur.hasItemConformingToTypeIdentifier(type) {
@@ -59,16 +65,35 @@ extension ContenuRecu {
                         }
                     }
                     if let texte = try decoderTexte(donnees),
-                        let contenu = Self(texte: texte, origine: origine)
+                        let contenu = Self(texte: nettoyerTexte(texte), origine: origine)
                     {
-                        return contenu
+                        textes.append(contenu)
+                        break
                     }
                 } catch {
                     derniereErreur = error
                 }
             }
         }
+        textes += textesJoints.compactMap { Self(texte: nettoyerTexte($0), origine: origine) }
+        let note = textes.filter { $0.type == .texte }.max { $0.contenu.count < $1.contenu.count }
+        if let note, lien == nil || nombreDeLignes(note) > 1 { return note }
+        if let contenu = lien ?? textes.first { return contenu }
         throw derniereErreur
+    }
+
+    /// Retire les marques d'objets joints de Notes et unifie les fins de ligne.
+    static func nettoyerTexte(_ texte: String) -> String {
+        texte.replacingOccurrences(of: "\u{FFFC}", with: "")
+            .replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\u{2028}", with: "\n")
+            .replacingOccurrences(of: "\u{2029}", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+    }
+
+    private static func nombreDeLignes(_ contenu: ContenuRecu) -> Int {
+        String(decoding: contenu.contenu, as: UTF8.self).split(whereSeparator: \.isNewline)
+            .filter { !$0.allSatisfy(\.isWhitespace) }.count
     }
 
     private static func decoderTexte(_ donnees: Data) throws -> String? {

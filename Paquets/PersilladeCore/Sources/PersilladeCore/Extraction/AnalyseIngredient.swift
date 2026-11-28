@@ -211,5 +211,7 @@ public enum AnalyseIngredient {
 }
 
 func retirerPuce(_ texte: String) -> String {
-    texte.epure.remplacer(#"^(?:[-*•▪◦‣–—☐☑]\h+|[•▪◦‣☐☑]\h*)"#, par: "").epure
+    texte.epure.remplacer(
+        #"^(?:(?:[-*]\h*)?\[[ xX]\]\h*|[-*•▪◦‣–—☐☑☒✓✔]\h+|[•▪◦‣☐☑☒✓✔]\h*)"#, par: ""
+    ).epure
 }
