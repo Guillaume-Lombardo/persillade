@@ -21,4 +21,6 @@ avant J1. À J1, comparer les tranches livrées et les temps mesurés sur l’ex
 correction comprise, puis appliquer l’ordre de coupe et la décision photo. L’avis juridique
 relève du jalon J2, avant publication sur l’App Store.
 
+La V1 est distribuée par TestFlight. La publication sur l’App Store viendra après J2.
+
 [Grille de décision du jalon J1](brainstorm/revision.md#jalons-hors-tranche)
