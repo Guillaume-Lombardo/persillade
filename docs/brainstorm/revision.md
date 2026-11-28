@@ -59,7 +59,7 @@ Le découpage vertical reste conforme aux règles du serveur, qui demandent un a
 ## Points ouverts, non bloquants pour démarrer
 
 - Contenu des catégories : à valider pendant slice-0 (s6_cc3).
-- Mode d'installation de la V1 sur l'iPhone (compte développeur Apple gratuit ou payant, TestFlight) : à choisir en slice-0, avec vérification que l'App Group fonctionne dans ce mode.
+- Mode d'installation de la V1 : décidé le 28/11/2026. La V1 est distribuée par TestFlight, avec un compte Apple Developer Program payant. La publication sur l'App Store viendra plus tard, après J2. Reste à vérifier que l'App Group partagé avec l'extension fonctionne dans un build TestFlight.
 - Estimation en heures de chaque tranche : à faire en slice-0 (s6_cc6).
 
 ## Traçabilité
