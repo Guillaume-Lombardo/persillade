@@ -28,7 +28,8 @@
 
         @MainActor
         func testInstructionsRecettesVidesVisiblesEtDefilables() throws {
-            let explication = "Importez une première recette. Depuis Safari ou Messages : Partager, puis Persillade."
+            let explication =
+                "Importez une première recette. Depuis Safari, Messages ou Notes : Partager, puis Persillade."
             for (nom, arguments) in [("clair", []), ("sombre", ["-recettes-sombre"])] {
                 let app = lancer(arguments: arguments)
                 let message = app.staticTexts[explication]
@@ -673,7 +674,7 @@
         private func verifierPlancheAvecReception(_ app: XCUIApplication, doitDefiler: Bool) {
             let titre = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "est vide.")).firstMatch
             let message = app.staticTexts[
-                "Importez une première recette. Depuis Safari ou Messages : Partager, puis Persillade."]
+                "Importez une première recette. Depuis Safari, Messages ou Notes : Partager, puis Persillade."]
             let coller = app.buttons["Coller un lien ou un texte"]
             XCTAssertTrue(app.buttons["ouvrir-contenu-recu"].wait(for: \.isHittable, toEqual: true, timeout: 5))
             XCTAssertTrue(titre.waitForExistence(timeout: 5))

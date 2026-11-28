@@ -252,7 +252,7 @@ Vouvoiement ou tournure neutre, phrases courtes, le fait puis l’action. Ni poi
 
 | Situation | Texte | Action |
 |---|---|---|
-| Recettes vide | **La planche est vide.** Importez une première recette. Depuis Safari ou Messages : Partager, puis Persillade. | Coller un lien ou un texte |
+| Recettes vide | **La planche est vide.** Importez une première recette. Depuis Safari, Messages ou Notes : Partager, puis Persillade. | Coller un lien ou un texte |
 | Semaine vide | **Rien de choisi.** Touchez + devant une recette pour l’ajouter à la semaine. | Voir les recettes |
 | Courses vide | **Pas encore de liste.** Elle se remplit avec les recettes de la semaine, un message ou un ajout. | Ajouter un article |
 | Recherche sans résultat | Aucun titre ne contient « blanquete ». | |
