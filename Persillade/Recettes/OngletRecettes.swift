@@ -144,7 +144,7 @@ struct OngletRecettes: View {
         ScrollView {
             EtatVide(
                 titre: "La planche\nest vide.",
-                message: "Importez une première recette. Depuis Safari ou Messages : Partager, puis Persillade."
+                message: "Importez une première recette. Depuis Safari, Messages ou Notes : Partager, puis Persillade."
             ) {
                 Color.clear
                     .frame(height: hauteurMotifVide)
